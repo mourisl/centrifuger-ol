@@ -127,6 +127,19 @@ code { font-family: var(--mono); font-size: 0.9em; }
 .drop.has-file { border-style: solid; }
 .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .drop[hidden] { display: none; }
+.drops[hidden], .pastes[hidden], .paste[hidden] { display: none; }
+.head-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.pastes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 8px 0; }
+.paste { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.paste textarea {
+  width: 100%; min-height: 10rem; resize: vertical; box-sizing: border-box;
+  font-family: var(--mono); font-size: 0.8rem; line-height: 1.35;
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px;
+  background: var(--surface); color: var(--text); white-space: pre; overflow-wrap: normal; overflow-x: auto;
+}
+.paste textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+#paste-msg { margin: 0 0 8px; }
+#paste-msg.bad { color: var(--error-text); }
 .drop-title { font-weight: 600; }
 .drop-file { color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
 

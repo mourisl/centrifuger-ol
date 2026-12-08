@@ -201,19 +201,84 @@ function layout() {
   return document.querySelector('input[name="layout"]:checked').value;
 }
 
+function source() {
+  return document.querySelector('input[name="source"]:checked').value;
+}
+
+// Pasted text, with line endings normalized and a final newline.
+function pastedText(n) {
+  const t = $(`paste${n}`).value.replace(/\r\n?/g, '\n').trim();
+  return t ? t + '\n' : '';
+}
+
+// Light check of pasted reads: format from the first character, and a record count.
+function checkPaste(text) {
+  if (!text) return null;
+  const c = text[0];
+  const lines = text.split('\n').filter((l) => l.trim());
+  if (c === '>') {
+    const count = lines.filter((l) => l[0] === '>').length;
+    if (lines.length < 2) return { error: 'The FASTA text has a header but no sequence.' };
+    return { format: 'FASTA', ext: 'fa', count };
+  }
+  if (c === '@') {
+    if (lines.length % 4) return { error: 'The FASTQ text is incomplete: each read needs 4 lines (@name, sequence, +, qualities).' };
+    for (let i = 0; i < lines.length; i += 4)
+      if (lines[i][0] !== '@' || lines[i + 2][0] !== '+')
+        return { error: `FASTQ read ${i / 4 + 1} is malformed: expected @name, sequence, + and quality lines.` };
+    return { format: 'FASTQ', ext: 'fq', count: lines.length / 4 };
+  }
+  return { error: 'Pasted reads must be FASTA (starting with ">") or FASTQ (starting with "@").' };
+}
+
+// Checks the pasted reads for the current layout: { ok, message, bad }.
+function pasteStatus() {
+  const paired = layout() === 'paired';
+  const [c1, c2] = [checkPaste(pastedText(1)), paired ? checkPaste(pastedText(2)) : null];
+  const label = (n) => (paired ? `Mate ${n}: ` : '');
+  for (const [n, c] of [[1, c1], [2, c2]]) if (c && c.error) return { ok: false, bad: true, message: label(n) + c.error };
+  if (!c1) return { ok: false, message: 'Paste reads in FASTA or FASTQ format. For large data sets, upload files instead.' };
+  const desc = (c) => `${fmtInt.format(c.count)} ${c.format} read${c.count === 1 ? '' : 's'}`;
+  if (!paired) return { ok: true, message: desc(c1) + '.' };
+  if (!c2) return { ok: false, message: `Mate 1: ${desc(c1)}. Paste the mate 2 reads too.` };
+  if (c1.count !== c2.count)
+    return { ok: false, bad: true, message: `Mate 1 has ${c1.count} reads but mate 2 has ${c2.count}; they must match.` };
+  return { ok: true, message: `${desc(c1)} per mate.` };
+}
+
+function pastedFile(n) {
+  const text = pastedText(n);
+  const c = checkPaste(text);
+  return new File([text], `pasted_${n}.${c && c.ext ? c.ext : 'fq'}`, { type: 'text/plain' });
+}
+
 function updateInputs() {
   const paired = layout() === 'paired';
+  const paste = source() === 'paste';
+  $('drops').hidden = paste;
+  $('pastes').hidden = !paste;
+  $('paste-msg').hidden = !paste;
   $('drop2').hidden = !paired;
+  $('paste2-wrap').hidden = !paired;
   $('drop1-title').textContent = paired ? 'Mate 1' : 'FASTQ / FASTA file';
+  $('paste1-title').textContent = paired ? 'Mate 1' : 'FASTQ / FASTA reads';
   for (const [n, f] of [[1, state.r1], [2, state.r2]]) {
     $(`drop${n}-file`).textContent = f
       ? `${f.name} (${fmtBytes(f.size)})`
       : 'Drop a file here or click to choose' + (n === 1 ? ' (.fq, .fastq, .fa, optionally .gz)' : '');
     $(`drop${n}`).classList.toggle('has-file', !!f);
   }
+  let haveReads;
+  if (paste) {
+    const st = pasteStatus();
+    $('paste-msg').textContent = st.message;
+    $('paste-msg').classList.toggle('bad', !!st.bad);
+    haveReads = st.ok;
+  } else {
+    haveReads = !!state.r1 && (!paired || !!state.r2);
+  }
   const ix = currentIndex();
-  $('run').disabled =
-    !supported || state.running || !state.r1 || (paired && !state.r2) || !ix || (ix.custom && !state.customIndex);
+  $('run').disabled = !supported || state.running || !haveReads || !ix || (ix.custom && !state.customIndex);
 }
 
 for (const n of [1, 2]) {
@@ -245,7 +310,10 @@ for (const n of [1, 2]) {
     updateInputs();
   });
 }
-document.querySelectorAll('input[name="layout"]').forEach((r) => r.addEventListener('change', updateInputs));
+document
+  .querySelectorAll('input[name="layout"], input[name="source"]')
+  .forEach((r) => r.addEventListener('change', updateInputs));
+for (const n of [1, 2]) $(`paste${n}`).addEventListener('input', updateInputs);
 
 $('example').addEventListener('click', async () => {
   try {
@@ -257,6 +325,7 @@ $('example').addEventListener('click', async () => {
     state.r1 = new File([blob], ix.example.url.split('/').pop());
     state.r2 = null;
     document.querySelector('input[name="layout"][value="single"]').checked = true;
+    document.querySelector('input[name="source"][value="upload"]').checked = true;
     updateInputs();
     startRun();
   } catch (e) {
@@ -273,9 +342,18 @@ function setProgress(stage, fraction) {
 }
 
 function startRun() {
-  if (state.running || !state.r1) return;
+  if (state.running) return;
   const paired = layout() === 'paired';
-  if (paired && !state.r2) return;
+  let r1, r2;
+  if (source() === 'paste') {
+    if (!pasteStatus().ok) return;
+    r1 = pastedFile(1);
+    r2 = paired ? pastedFile(2) : null;
+  } else {
+    r1 = state.r1;
+    r2 = paired ? state.r2 : null;
+  }
+  if (!r1 || (paired && !r2)) return;
   const ix = currentIndex();
   if (!ix || (ix.custom && !state.customIndex)) return;
   const custom = ix.custom ? state.customIndex : null;
@@ -289,12 +367,13 @@ function startRun() {
   state.startedAt = performance.now();
   const k = parseInt($('opt-k').value, 10);
   const minHitLen = parseInt($('opt-minhit').value, 10);
-  log(`--- Run: ${state.r1.name}${paired ? ' + ' + state.r2.name : ''} against ${custom ? 'your index "' + custom.prefix + '"' : ix.name}`);
+  state.runName = r1.name;
+  log(`--- Run: ${r1.name}${r2 ? ' + ' + r2.name : ''} against ${custom ? 'your index "' + custom.prefix + '"' : ix.name}`);
   if (custom) state.loadedIndex = null; // the worker releases any prebuilt index
   worker.postMessage({
     type: 'run',
     index: custom ? { custom: true, prefix: custom.prefix, files: custom.files } : ix.name,
-    reads: { r1: state.r1, r2: paired ? state.r2 : null },
+    reads: { r1, r2 },
     options: {
       k: Number.isFinite(k) && k > 0 ? k : 1,
       minHitLen: Number.isFinite(minHitLen) && minHitLen > 0 ? minHitLen : null,
@@ -558,7 +637,7 @@ function download(data, name, type) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-const baseName = () => (state.r1 ? state.r1.name.replace(/(\.gz)?$/, '').replace(/\.(fq|fastq|fa|fasta|fna)$/, '') : 'reads');
+const baseName = () => (state.runName ? state.runName.replace(/(\.gz)?$/, '').replace(/\.(fq|fastq|fa|fasta|fna)$/, '') : 'reads');
 $('dl-class').addEventListener('click', () =>
   download(state.results.classTsv, `${baseName()}.centrifuger.tsv.gz`, 'application/gzip'));
 const REPORT_FILES = {

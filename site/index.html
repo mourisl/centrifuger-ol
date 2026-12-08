@@ -49,13 +49,19 @@
     <section class="card" id="input-card">
       <div class="card-head">
         <h2>Reads</h2>
-        <div class="segmented" role="radiogroup" aria-label="Read layout">
-          <label><input type="radio" name="layout" value="single" checked> Single-end</label>
-          <label><input type="radio" name="layout" value="paired"> Paired-end</label>
+        <div class="head-controls">
+          <div class="segmented" role="radiogroup" aria-label="Read input">
+            <label><input type="radio" name="source" value="upload" checked> Upload files</label>
+            <label><input type="radio" name="source" value="paste"> Paste sequences</label>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Read layout">
+            <label><input type="radio" name="layout" value="single" checked> Single-end</label>
+            <label><input type="radio" name="layout" value="paired"> Paired-end</label>
+          </div>
         </div>
       </div>
 
-      <div class="drops">
+      <div class="drops" id="drops">
         <label class="drop" id="drop1">
           <input type="file" id="file1" accept=".fq,.fastq,.fa,.fasta,.fna,.gz">
           <span class="drop-title" id="drop1-title">FASTQ / FASTA file</span>
@@ -67,6 +73,18 @@
           <span class="drop-file" id="drop2-file">Drop a file here or click to choose</span>
         </label>
       </div>
+
+      <div class="pastes" id="pastes" hidden>
+        <label class="paste"><span class="drop-title" id="paste1-title">FASTQ / FASTA reads</span>
+          <textarea id="paste1" spellcheck="false" autocomplete="off"
+            placeholder="@read1&#10;ACGTACGT…&#10;+&#10;IIIIIIII…&#10;&#10;or&#10;&#10;>read1&#10;ACGTACGT…"></textarea>
+        </label>
+        <label class="paste" id="paste2-wrap" hidden><span class="drop-title">Mate 2</span>
+          <textarea id="paste2" spellcheck="false" autocomplete="off"
+            placeholder="Mate 2 reads, in the same order as mate 1"></textarea>
+        </label>
+      </div>
+      <p id="paste-msg" class="small muted" role="status" hidden></p>
 
       <details class="options">
         <summary>Options</summary>

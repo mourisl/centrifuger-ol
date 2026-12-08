@@ -144,6 +144,7 @@ def main():
             native = subprocess.run([NATIVE, "-x", NATIVE_INDEX, "-t", "1", "-1", os.path.join(ex, "example_1.fq"),
                                      "-2", os.path.join(ex, "example_2.fq")], capture_output=True, text=True, check=True).stdout
             assert opfs["text"] == native, "OPFS classification differs from native output"
+            native_paired = native
             print("paired: OPFS classification file (gzip, %d bytes) matches native (%d lines)" % (opfs["size"], native.count("\n")))
         else:
             print("paired: OPFS classification file has %d lines (native comparison skipped)" % opfs["text"].count("\n"))
@@ -193,6 +194,45 @@ def main():
             Select(driver.find_element(By.ID, "index-select")).select_by_value("refseq16s")
         else:
             print("own index: skipped (run node test/node_parity.mjs first to build build/example)")
+
+        # Pasted reads: the same paired example, typed into the two text boxes.
+        driver.find_element(By.XPATH, '//input[@value="paste"]/parent::label').click()
+        driver.find_element(By.XPATH, '//input[@value="paired"]/parent::label').click()
+        assert driver.find_element(By.ID, "paste2").is_displayed() and not driver.find_element(By.ID, "drop1").is_displayed()
+        set_text = ("arguments[0].value = arguments[1];"
+                    "arguments[0].dispatchEvent(new Event('input', {bubbles: true}));")
+        with open(os.path.join(ex, "example_1.fq")) as fp:
+            mate1 = fp.read()
+        with open(os.path.join(ex, "example_2.fq")) as fp:
+            mate2 = fp.read()
+        driver.execute_script(set_text, driver.find_element(By.ID, "paste1"), mate1)
+        driver.execute_script(set_text, driver.find_element(By.ID, "paste2"), "\n".join(mate2.split("\n")[:8]))
+        msg = driver.find_element(By.ID, "paste-msg").text
+        assert "must match" in msg and not driver.find_element(By.ID, "run").is_enabled(), msg
+        driver.execute_script(set_text, driver.find_element(By.ID, "paste2"), mate2.replace("\n", "\r\n"))
+        print("paste:", driver.find_element(By.ID, "paste-msg").text)
+        before = runs_done(driver)
+        WebDriverWait(driver, 10).until(EC.element_to_be_clickable((By.ID, "run"))).click()
+        wait_done(driver, before)
+        assert driver.find_element(By.ID, "st-reads").text == "100"
+        assert "--- Run: pasted_1.fq + pasted_2.fq" in driver.find_element(By.ID, "log").get_attribute("textContent")
+        got = driver.execute_async_script(READ_OPFS)["text"]
+        if os.path.exists(NATIVE) and os.path.exists(NATIVE_INDEX + ".1.cfr"):
+            assert got == native_paired, "pasted-read classification differs from native"
+            print("paste: classified=%s; matches native" % driver.find_element(By.ID, "st-class").text)
+        else:
+            print("paste: classified=%s" % driver.find_element(By.ID, "st-class").text)
+        # Single-end FASTA paste.
+        driver.find_element(By.XPATH, '//input[@value="single"]/parent::label').click()
+        fasta = "".join(">%s\n%s\n" % (l[1:].split()[0], s) for l, s in
+                        zip(mate1.split("\n")[0::4], mate1.split("\n")[1::4]) if l)
+        driver.execute_script(set_text, driver.find_element(By.ID, "paste1"), fasta)
+        before = runs_done(driver)
+        WebDriverWait(driver, 10).until(EC.element_to_be_clickable((By.ID, "run"))).click()
+        wait_done(driver, before)
+        assert driver.find_element(By.ID, "st-reads").text == "100"
+        print("paste FASTA: classified=%s" % driver.find_element(By.ID, "st-class").text)
+        driver.find_element(By.XPATH, '//input[@value="upload"]/parent::label').click()
 
         # 3. Reload: the index must now come from the browser cache, and the
         # result file of the page that was left must be gone.
