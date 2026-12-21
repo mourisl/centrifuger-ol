@@ -11,9 +11,26 @@
   "centrifugerVersion": "1.2.1-r383",
   "built": "2026-12-20",
   "files": [
-    {"name": "swissprot.1.cfr", "size": 198338062, "sha256": "e6e355add62fc1d878987cab2ba5489603b8140f63b31efdd0d42e4201ddc4c6"},
-    {"name": "swissprot.2.cfr", "size": 22277606, "sha256": "46d7e46ed7538ee213920558c88b50f0d47517ae130d18cb0e883653e36131a3"},
-    {"name": "swissprot.3.cfr", "size": 9211856, "sha256": "52b96208b3aa49fdb4b17300f2653905956d281689f54372d7c65be7433cad05"},
-    {"name": "swissprot.4.cfr", "size": 97, "sha256": "909110f612141f1fe9a35f615ffef4c321b8fd7ffe44fc840a4b36be3b2e17f7"}
-  ]
+    {
+      "name": "swissprot.1.cfr",
+      "size": 198338062,
+      "sha256": "e6e355add62fc1d878987cab2ba5489603b8140f63b31efdd0d42e4201ddc4c6"
+    },
+    {
+      "name": "swissprot.2.cfr",
+      "size": 22277606,
+      "sha256": "46d7e46ed7538ee213920558c88b50f0d47517ae130d18cb0e883653e36131a3"
+    },
+    {
+      "name": "swissprot.3.cfr",
+      "size": 9211856,
+      "sha256": "52b96208b3aa49fdb4b17300f2653905956d281689f54372d7c65be7433cad05"
+    },
+    {
+      "name": "swissprot.4.cfr",
+      "size": 97,
+      "sha256": "909110f612141f1fe9a35f615ffef4c321b8fd7ffe44fc840a4b36be3b2e17f7"
+    }
+  ],
+  "release": "indices-2026-12-20"
 }
