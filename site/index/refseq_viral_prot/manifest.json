@@ -8,29 +8,12 @@
   "offrate": 5,
   "protein": true,
   "example": "mockVirome",
-  "centrifugerVersion": "1.2.0-r367",
-  "built": "2026-10-25",
+  "centrifugerVersion": "1.2.1-r383",
+  "built": "2026-12-20",
   "files": [
-    {
-      "name": "refseq_viral_prot.1.cfr",
-      "size": 165447314,
-      "sha256": "167b9c926692ef993e71a972bc1fecf77531299a7a5f0266cbe0a656f56e3bf5"
-    },
-    {
-      "name": "refseq_viral_prot.2.cfr",
-      "size": 23309796,
-      "sha256": "503fdc7a5894949c2a946368e8778e5313c98c40ac1c200051baa53e686b1ebb"
-    },
-    {
-      "name": "refseq_viral_prot.3.cfr",
-      "size": 11563792,
-      "sha256": "9c2716a883258a9eebfada459e6b1cfad266ed9f770819989b2dc4290382557b"
-    },
-    {
-      "name": "refseq_viral_prot.4.cfr",
-      "size": 97,
-      "sha256": "fccaf2d6fe4e4c51722fc36bc952fffca63fbb0505fa66107a01c45ce6f8304c"
-    }
-  ],
-  "release": "indices-2026-10-28"
+    {"name": "refseq_viral_prot.1.cfr", "size": 165447314, "sha256": "167b9c926692ef993e71a972bc1fecf77531299a7a5f0266cbe0a656f56e3bf5"},
+    {"name": "refseq_viral_prot.2.cfr", "size": 23309796, "sha256": "0a66129f7a18589f39313b3b251681cc27e3273cd807e7048eaa706ef38aa203"},
+    {"name": "refseq_viral_prot.3.cfr", "size": 11563792, "sha256": "9c2716a883258a9eebfada459e6b1cfad266ed9f770819989b2dc4290382557b"},
+    {"name": "refseq_viral_prot.4.cfr", "size": 97, "sha256": "d07d6fa4c4bd1e597320eb19e76fcad31208a33c832e7e2f8f690a942c9a4968"}
+  ]
 }

@@ -2,9 +2,11 @@
 # WebAssembly for the static website, plus native tools for building the index.
 #   source scripts/env.sh && make
 CFR_REPO ?= https://github.com/mourisl/centrifuger.git
-# Upstream master as of 2026-10-21 (v1.2.0-r367, reference dust masking in
-# centrifuger-build). Any tag, branch or commit works, e.g. CFR_REF=v1.1.4.
-CFR_REF ?= cb740636bf047b16fc55a169c998291a135e27e9
+# Upstream master as of 2026-12-18 (tag v1.2.1, 1.2.1-r383: fixes the suffix
+# array sampling at the end marker in centrifuger-build, the protein-mode frame
+# choice, and LCA handling of "unclassified" taxa). Any tag, branch or commit
+# works, e.g. CFR_REF=v1.1.4.
+CFR_REF ?= 641302a4421d1d054c9854758af518b15584a991
 CFR_SRC ?= centrifuger-src
 OUT     ?= site/wasm
 

@@ -203,8 +203,8 @@
           "size": 97
         }
       ],
-      "built": "2026-10-25",
-      "centrifugerVersion": "1.2.0-r367",
+      "built": "2026-12-20",
+      "centrifugerVersion": "1.2.1-r383",
       "example": {
         "url": "example/mockVirome.fq.gz",
         "label": "5,000 simulated 150 bp shotgun reads from 8 human viruses and 3 bacteriophages"
@@ -238,8 +238,8 @@
           "size": 97
         }
       ],
-      "built": "2026-10-25",
-      "centrifugerVersion": "1.2.0-r367",
+      "built": "2026-12-20",
+      "centrifugerVersion": "1.2.1-r383",
       "example": {
         "url": "example/mockSwiss.fq.gz",
         "label": "5,000 simulated 150 bp shotgun reads from 6 bacterial genomes and yeast"

@@ -35,9 +35,13 @@ The page downloads only the selected index, when a run starts.
 ## How it works
 
 - `centrifuger-src/` is a checkout of upstream GitHub master at commit
-  `cb74063` (v1.2.0-r367), made by `make`. This version adds dust masking of
-  low-complexity regions to `centrifuger-build`, which is on by default, so the
-  prebuilt indices are dust-masked. The source is compiled **without
+  `641302a` (tag v1.2.1, 1.2.1-r383), made by `make`. Since v1.2.0,
+  `centrifuger-build` dust-masks low-complexity regions by default, so the
+  prebuilt indices are dust-masked. v1.2.1 fixes the suffix-array sampling at
+  sequence end markers in `centrifuger-build`, which only protein indices use,
+  and the reading-frame choice in protein mode. So only `refseq_viral_prot`
+  and `swissprot` were rebuilt with v1.2.1; the nucleotide indices are still
+  the v1.2.0-r367 builds, which v1.2.1 loads unchanged. The source is compiled **without
   modification**, and the local development tree is deliberately not used.
   - To use another tag, branch or commit, set `CFR_REF` in the Makefile, then
     rebuild the binaries and the indices. `make` stops if `centrifuger-src/`
